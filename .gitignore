@@ -5,3 +5,5 @@ data/
 *.sqlite-shm
 .env
 .DS_Store
+# Workspace exports saved next to the built page
+dist/*.json

@@ -118,6 +118,7 @@ const planningHooks: PlanningHooks = {
   state: () => session.state,
   stage: fn => stage(fn), retain, draft: key => rawDrafts[key], clear: clearDraft,
   error: (key, message) => { if (message) fieldErrors.set(key, message); else fieldErrors.delete(key); updateStatus(); },
+  openCard: cardId => { modal.close(); openCardInContext(cardId); },
 };
 function planningDialog() {
   const p = activeProject(); if (!p) return;

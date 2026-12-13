@@ -43,6 +43,7 @@ test("delivered sprints view: capacity source, load, verdict, overrides and card
     await page.getByRole("button", { name: "Open card: Card B", exact: true }).click();
     await page.getByRole("button", { name: "Start IED estimate", exact: true }).click();
     expect(await page.getByLabel("Category", { exact: true }).inputValue()).toBe("custom");
+    await page.locator("#effort-form > details#effort-advanced > summary").click();
     await page.getByLabel("Unsplit work minimum IED", { exact: true }).fill("1"); await page.getByLabel("Unsplit work minimum IED", { exact: true }).press("Tab");
     await page.getByLabel("Unsplit work maximum IED", { exact: true }).fill("1"); await page.getByLabel("Unsplit work maximum IED", { exact: true }).press("Tab");
     await page.getByLabel("Sprint number", { exact: true }).fill("2"); await page.getByLabel("Sprint number", { exact: true }).press("Tab"); await saved(page);

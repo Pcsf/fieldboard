@@ -430,6 +430,9 @@ footer span:last-child{display:none}
 /* Feature sections: planning, lists, milestones, burnup, badges, time tracking, palette, calendar, timeline, catalog, insights. */
 .planning-dialog{width:900px}
 .planning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.factor-cell{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-width:0}
+.factor-cell>span:first-child{font-size:12px;font-weight:600;color:var(--label-text)}
+.factor-cell select,.factor-cell input{width:100%;font-size:13.5px}
 .planning-table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0}
 .planning-table th,.planning-table td{text-align:left;border-bottom:1px solid var(--line);padding:9px 7px;overflow-wrap:anywhere}
 .planning-table th{color:var(--muted)}

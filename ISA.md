@@ -1,6 +1,6 @@
 ---
 phase: complete
-progress: 62/63
+progress: 76/77
 principal_stated_goal: "do all in sequency. it is your call in which order. I will not be around for the next 8h, therefore, you can decide the next steps. implement all features and release it. try to finishe the full project today."
 ---
 
@@ -159,6 +159,109 @@ Decisions: Keep legacy unitless estimates separate. Planning fields are optional
 Follow-up request: “please preserve the names as stated in the notes”. Baseline, program-type, spec-maturity and platform-activity names now retain the source wording and qualifiers, stripping only Markdown emphasis and Obsidian link markup. IDs, numeric defaults, formulas and stored data are unchanged. The separate custom-baseline option remains available.
 
 Verified by source-table comparisons in `tests/planning-labels.test.ts` and delivered-file option/label assertions in `tests/planning-browser.test.ts`. All three source-label checks failed before the correction (`evidence/planning-labels-red.txt`). Source-note checksums remain unchanged. Faithful appearance verification remains deferred.
+
+## Estimation daily-use improvements (2026-12-13)
+
+Requested goal: “evaluate how the effort estimation is done and give me suggestions on how to improve it and make it easier to use in practice on real daily work”, then “go ahead with the plan”. Plan approved in full: factor condition dropdowns, collapsed Advanced section, copy estimate, maturity-seeded defaults, tracked-time calibration suggestions, done-column nudge, quote-readiness drill-down, per-category calibration statistics with click-to-apply measured factor, and the bring-up double-count offer. No schema change: every stored field keeps its previous meaning, so old workspaces load untouched (release-compat tests pass).
+
+| ID | Claim | Falsifier / probe | Status |
+|---|---|---|---|
+| U01 | The six module factors offer the model's named conditions as dropdowns; every preset value passes the effort validator, and typed values outside the presets remain editable under Custom | `tests/planning-usability.test.ts` (preset/validator round trip); browser: selecting “Minor gaps” fills 1.25 and the result updates, typing 2 flips the select to Custom | Verified: 8 domain tests + `tests/planning-usability-browser.test.ts`, both observed red before implementation |
+| U02 | Factors, unsplit work and assumptions live in a collapsed Advanced section that opens by itself when the estimate holds anything beyond defaults; existing entry flows are unchanged | browser: closed on a fresh estimate, open after reload with a non-default factor; updated `planning-browser`/`sprints-browser` flows pass | Verified in `tests/planning-usability-browser.test.ts` and the re-run planning/sprints browser tests |
+| U03 | Copy estimate clones a sibling card's category, subcategory, factors and sizes; scope, assumptions and sprint stay empty; one Activity entry, undoable | `tests/planning-usability.test.ts` (copyEffort incl. error paths); browser: FSM card copied from CSR card shows register-interface, spec 2, empty scope | Verified: domain + browser |
+| U04 | A new estimate pre-selects the spec factor the project maturity suggests (frozen 1, clear 1.25, concept 1.6), overridable per card | `maturitySpecFactor`/`projectOfCard` domain tests; browser: fresh estimate under “mostly clear” shows 1.25 and the gaps preset | Verified: domain + browser |
+| U05 | Tracked time converts to a suggested Actual IED at 6.5 h per IED; a done-column card without an observation shows a calibration nudge | `suggestedActualIED` domain tests (empty, exact, summed, rounding); browser: a 390-minute entry offers “Use tracked time: 6h 30m ≈ 1 IED”, filling 1 into Actual IED; moving the card to Done shows the nudge, logging clears it | Verified: domain + browser (`tests/planning-usability-browser.test.ts`, U05 section) |
+| U06 | Calibration statistics aggregate frozen observations per subcategory (count, median and range of actual/estimate) and propose a measured factor; the catalog changes only on an explicit click | `calibrationStats`/`applyMeasuredFactor` domain tests (median, bounds, defaults-not-edited-in-place); browser: log actual 8 on a 7 IED estimate, table shows 1.14, clicking “Use 1.14” sets the catalog factor to 1.14 | Verified: domain + browser |
+| U07 | Quote readiness names every card withholding the calendar quote (no estimate, zero-sized, architecture gap, archived flagged) plus project-level blockers, and opens the card on click | `estimateProject().blockers` domain test (kinds, archived flag, counts); browser: unsized card listed, click opens its detail | Verified: domain + browser |
+| U08 | When Board bring-up cards exist and the bring-up overhead is still budgeted, the summary offers to zero it and records the reason in the project assumptions; zeroing without such cards warns instead | `bringupCardCount` domain test; browser: offer shown, click zeroes overhead and shows “Bring-up overhead is zeroed because 1 card(s)” | Verified: domain + browser |
+
+Suite verdict (declared `bun test`, run in two batches plus folder-browser separately because a whole-suite run aborted twice when the runner reached folder-browser in this sandbox): 482 pass, 3 fail across 83 files. All three failures are pre-existing and reproduce identically on a clean HEAD worktree: `artifact.test.ts` (two untracked Nov-2 workspace-export JSONs sitting in `dist/`, which the test requires to hold only `fieldboard.html`), `focus-browser.test.ts` (date-dependent Timeline assertion), `folder-browser.test.ts` (File System Access API in this headless sandbox). Browser tests ran with a sandbox-local Chromium (`/workspace/.pw-browsers`, gitignored); no Chromium existed in the image before this session.
+
+## Criteria
+
+Machine-readable index of the claim tables above (the gate parses checkboxes, not tables).
+Each line mirrors its table row's recorded status; the tables keep the full claim, probe and evidence text.
+R33 stays open on purpose: its real-Brave residual was never run, and a ticked box is a probe that ran.
+
+- [x] R01: Theme follows `prefers-color-scheme` by default — full text and evidence in the table above (Verified).
+- [x] R02: Dark theme keeps every status colour (overdue, soon, priority, WIP, blocked, errors) distinguishable at WCAG AA text contrast — full text and evidence in the table above (Verified).
+- [x] R03: Projects hold dated milestones — full text and evidence in the table above (Verified).
+- [x] R04: Milestone overview shows each milestone's date, done/total cards, remaining IED and whether remaining effort fits the capacity before the... — full text and evidence in the table above (Verified).
+- [x] R05: Column WIP limits: header shows `n / limit`, amber at the limit, red above — full text and evidence in the table above (Verified).
+- [x] R06: A card can be marked blocked with a reason, renders distinctly and can be filtered — full text and evidence in the table above (Verified).
+- [x] R07: Card dependencies: a card blocked by an unfinished card shows that on its face — full text and evidence in the table above (Verified).
+- [x] R08: Epics: a card can parent other cards and shows aggregate child progress — full text and evidence in the table above (Verified).
+- [x] R09: Swimlanes group a board by assignee, priority, label or epic — full text and evidence in the table above (Verified).
+- [x] R10: A project can hold several boards (add, rename, delete with destination) — full text and evidence in the table above (Verified).
+- [x] R11: Card templates (description + subtasks) and board templates (columns + WIP limits) can be saved and reused — full text and evidence in the table above (Verified).
+- [x] R12: Keyboard: `n` new card, `/` search, `e` edit, `←/→` move, `j/k` navigate, `?` cheatsheet — full text and evidence in the table above (Verified).
+- [x] R13: `Ctrl+K` command palette fuzzy-reaches projects, boards, cards and actions — full text and evidence in the table above (Verified).
+- [x] R14: Bulk actions: shift/ctrl-click multi-select, then move, label, assign or archive together, as one undo step — full text and evidence in the table above (Verified).
+- [x] R15: Quick-add `Fix login #bug @paulo !high ^friday` creates the card with label, assignee, priority and due date — full text and evidence in the table above (Verified).
+- [x] R16: List view shows the board's cards as a sortable, groupable table — full text and evidence in the table above (Verified).
+- [x] R17: Calendar view places dated cards on a month/week grid — full text and evidence in the table above (Verified).
+- [x] R18: Timeline view draws cards with start and due dates as bars, with dependency arrows — full text and evidence in the table above (Verified).
+- [x] R19: Phone width (390 px): no page-level horizontal scroll, the board scrolls horizontally, cards move via a "Move to…" menu — full text and evidence in the table above (Verified).
+- [x] R20: The release keeps every prior guarantee: single offline HTML, full suite green, existing workspaces load unchanged — full text and evidence in the table above (Verified).
+- [x] R21: Sprint capacity can be entered directly in IED per sprint, as an alternative to the derived staffing formula, with per-sprint overrides (... — full text and evidence in the table above (Verified).
+- [x] R22: Sprint allocation is reachable from the board as its own view: per sprint, the cards, load vs capacity and the remaining headroom — full text and evidence in the table above (Verified).
+- [x] R23: A custom task gets its IED entered directly (single value or range) without opening a collapsed section — full text and evidence in the table above (Verified).
+- [x] R24: The IED catalog is two-level: a generic work category with a base RTL/verification IED, and a subcategory whose factor multiplies it — full text and evidence in the table above (Verified).
+- [x] R25: Existing estimates and calibration records keep their IED numbers through the catalog change — full text and evidence in the table above (Verified).
+- [x] R26: A column can carry an optional aging threshold in whole days, set in column settings beside the WIP limit: a positive integer, or empty f... — full text and evidence in the table above (Verified).
+- [x] R27: A card's age is the whole days since it entered its current column: the latest Activity entry whose `after` is in that column and whose `... — full text and evidence in the table above (Verified).
+- [x] R28: The card face shows its age only when its column has a threshold, the column is not a done column, and age ≥ threshold: amber from the th... — full text and evidence in the table above (Verified).
+- [x] R29: Aging adds no per-card scan of the Activity log: column entry times come from one index extended incrementally as entries are appended — full text and evidence in the table above (Verified).
+- [x] R30: For each milestone, a daily burnup series runs from the first day any card carried it through today — full text and evidence in the table above (Verified).
+- [x] R31: Today's burnup point equals the milestone row's `done/total` for every milestone — full text and evidence in the table above (Verified).
+- [x] R32: The milestone overview draws each milestone's burnup: scope and done lines, a labelled date axis, a count axis, a milestone-date marker, ... — full text and evidence in the table above (Verified).
+- [ ] R33: The release keeps every prior guarantee: single offline HTML, full suite green, existing workspaces load unchanged, and both features che... — full text and evidence in the table above (Partly).
+- [x] R34: A cumulative flow diagram per board, over a selectable range, stacks the daily card count of each column, rebuilt from Activity — full text and evidence in the table above (Verified).
+- [x] R35: Lead time (created → done) and cycle time (first move out of the first column → done) show per card in the detail view — full text and evidence in the table above (Verified).
+- [x] R36: A throughput chart shows cards completed per week for the last 12 weeks, from completion history — full text and evidence in the table above (Verified).
+- [x] R37: Card estimates have a workspace unit (points or hours) — full text and evidence in the table above (Verified).
+- [x] R38: Time tracking: start/stop timer per card, manual entries, and a per-card total shown next to the estimate — full text and evidence in the table above (Verified).
+- [x] R39: Recurring cards: a daily/weekly/monthly rule regenerates a card in a chosen column — full text and evidence in the table above (Verified).
+- [x] R40: Sprints become time-boxed: name, start and end dates, scope, and a close-out that moves unfinished cards to the next sprint — full text and evidence in the table above (Verified).
+- [x] R41: Rules engine: the three spec rules (enter column → check all subtasks — full text and evidence in the table above (Verified).
+- [x] R42: Auto-archive: cards in done columns completed more than N days ago are archived while open and on launch, each logged — full text and evidence in the table above (Verified).
+- [x] R43: @mentions of local members in comments and descriptions render as member chips — full text and evidence in the table above (Verified).
+- [x] R44: A notifications inbox per acting member collects mentions, assignments and due reminders, shows an unread count, and marks read — full text and evidence in the table above (Verified).
+- [x] R45: Watchers: a member can watch a card — full text and evidence in the table above (Verified).
+- [x] R46: Attachments: files and images added by drag-drop or paste are stored in the workspace and backups, images show thumbnails, oversized file... — full text and evidence in the table above (Verified).
+- [x] R47: Links: a card holds URL, git-commit and GitHub issue/PR references rendered as chips from locally entered metadata, with zero network req... — full text and evidence in the table above (Verified).
+- [x] R48: Import from Trello JSON, GitHub Issues JSON and CSV creates a project in the browser — full text and evidence in the table above (Verified).
+- [x] R49: Board export to CSV and Markdown — full text and evidence in the table above (Verified).
+- [x] R50: Card cover (from an image attachment) and custom card colour show on the card face in both themes without breaking text contrast — full text and evidence in the table above (Verified).
+- [x] R51: Focus mode hides every card not assigned to the acting member in board, list, calendar and timeline, and survives reload — full text and evidence in the table above (Verified).
+- [x] R52: Accessibility: every control is reachable and operable by keyboard, including moving cards and dialogs that trap and return focus — full text and evidence in the table above (Verified).
+- [x] R53: All new data is optional and additive: backups round-trip losslessly and earlier workspaces load unchanged — full text and evidence in the table above (Verified).
+- [x] R54: With every feature on, a 1,000-card move commits in under 100 ms and drag feedback starts in under 50 ms — full text and evidence in the table above (Verified).
+- [x] R55: The release ships: full suite green, real-browser check, README feature list per tier with status, DECISIONS updated, tagged and published — full text and evidence in the table above (Verified).
+- [x] R56: Every acknowledged change is mirrored to `fieldboard.json` in the chosen folder — full text and evidence in the table above (Verified).
+- [x] R57: One dated copy per local day, the newest seven kept, and no other file in the folder is ever removed — full text and evidence in the table above (Verified).
+- [x] R58: Reconnect without a click when the stored handle is still granted — full text and evidence in the table above (Verified).
+- [x] R59: After the browser wipes site data, picking the same folder restores the workspace from the file with no confirmation (the browser side is... — full text and evidence in the table above (Verified).
+- [x] R60: Auto-backup downloads: off by default — full text and evidence in the table above (Verified).
+- [x] R61: A blocked or missing folder picker is reported as such and the download fallback is offered — full text and evidence in the table above (Verified).
+- [x] R62: The redesign keeps every prior guarantee: both theme token tables clear WCAG AA for every text pair, axe finds no serious issue on any su... — full text and evidence in the table above (Verified).
+- [x] R63: The release ships: version bumped, tagged `v0.4.0`, published with `fieldboard.html`, `README.md` and `SHA256SUMS` — full text and evidence in the table above (Verified).
+- [x] E01: Module IED uses split RTL/verification baselines, module-local factors and an architecture gate above effective multiplier 4 — full text and evidence in the table above (Verified).
+- [x] E02: Project totals add contingency once, overhead ranges and adjusted-RTL documentation — full text and evidence in the table above (Verified).
+- [x] E03: Whole-program bands apply only top-level maturity, distinguish additive integration, and warn on unexplained divergence — full text and evidence in the table above (Verified).
+- [x] E04: Calibration retains estimate inputs and actual effort — full text and evidence in the table above (Verified).
+- [x] E05: Existing cards, unitless estimates and source notes remain unchanged until explicit planning edits — full text and evidence in the table above (Verified).
+- [x] E06: Card estimation and project planning are reachable through delivered-file controls, with retained drafts and visible save failures — full text and evidence in the table above (Verified).
+- [x] U01: The six module factors offer the model's named conditions as dropdowns — full text and evidence in the table above (Verified).
+- [x] U02: Factors, unsplit work and assumptions live in a collapsed Advanced section that opens by itself when the estimate holds anything beyond d... — full text and evidence in the table above (Verified).
+- [x] U03: Copy estimate clones a sibling card's category, subcategory, factors and sizes — full text and evidence in the table above (Verified).
+- [x] U04: A new estimate pre-selects the spec factor the project maturity suggests (frozen 1, clear 1.25, concept 1.6), overridable per card — full text and evidence in the table above (Verified).
+- [x] U05: Tracked time converts to a suggested Actual IED at 6.5 h per IED — full text and evidence in the table above (Verified).
+- [x] U06: Calibration statistics aggregate frozen observations per subcategory (count, median and range of actual/estimate) and propose a measured ... — full text and evidence in the table above (Verified).
+- [x] U07: Quote readiness names every card withholding the calendar quote (no estimate, zero-sized, architecture gap, archived flagged) plus projec... — full text and evidence in the table above (Verified).
+- [x] U08: When Board bring-up cards exist and the bring-up overhead is still budgeted, the summary offers to zero it and records the reason in the ... — full text and evidence in the table above (Verified).
+
+Counts: 76 of 77 claims verified; R33 open (real-Brave visual residual never run here).
 
 ## Current verdict
 

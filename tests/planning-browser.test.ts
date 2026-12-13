@@ -7,6 +7,8 @@ import { pathToFileURL } from "node:url";
 import { programs, maturities, defaultCatalog } from "../src/planning";
 
 const saved = async (p: Page) => { await p.getByTestId("storage-status").filter({ hasText: "Saved" }).waitFor(); };
+// The factor/unsplit/assumptions fields live in a collapsed "Advanced" disclosure on a fresh estimate.
+const openAdvanced = async (p: Page) => { await p.locator("#effort-form > details#effort-advanced > summary").click(); };
 const persisted = (p: Page) => p.evaluate(async () => new Promise<any>(resolve => {
   const r = indexedDB.open("fieldboard", 2); r.onsuccess = () => { const db = r.result; const tx = db.transaction("workspace"); const g = tx.objectStore("workspace").get("current"); tx.oncomplete = () => { resolve(g.result); db.close(); }; };
 }));
@@ -36,6 +38,7 @@ test("delivered planning: estimates, staffing, sprint load, calibration, drafts 
     await page.getByLabel("Category", { exact: true }).selectOption({ label: "Register interface (design)" });
     await page.getByLabel("Subcategory", { exact: true }).selectOption({ label: "Hand-written CSR with decode logic" });
     await page.getByLabel("Requested scope", { exact: true }).fill("Decode and access side effects");
+    await openAdvanced(page);
     await page.getByLabel("Verification factor", { exact: true }).fill("1.8"); await page.getByLabel("Verification factor", { exact: true }).press("Tab");
     await page.getByLabel("Sprint number", { exact: true }).fill("1"); await page.getByLabel("Sprint number", { exact: true }).press("Tab"); await saved(page);
     expect(await page.locator("#effort-result").textContent()).toContain("4.70 IED");
@@ -121,6 +124,7 @@ test("delivered IED catalog, custom task, lab access factor, catalog edits and d
 
     expect(await page.getByLabel("Category", { exact: true }).inputValue()).toBe("custom");
     expect(await page.getByLabel("Subcategory", { exact: true }).isDisabled()).toBe(true);
+    await openAdvanced(page);
     await page.getByLabel("Unsplit work minimum IED", { exact: true }).fill("3"); await page.getByLabel("Unsplit work minimum IED", { exact: true }).press("Tab");
     await page.getByLabel("Unsplit work maximum IED", { exact: true }).fill("5"); await page.getByLabel("Unsplit work maximum IED", { exact: true }).press("Tab"); await saved(page);
     expect(await page.locator("#effort-result").textContent()).toContain("3.00–5.00 IED");

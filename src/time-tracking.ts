@@ -25,6 +25,13 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
+// 1 IED is 6-7 hours of focused work; the midpoint is the conversion the calibration form suggests.
+export const IED_HOURS = 6.5;
+export function suggestedActualIED(entries: TimeEntry[], now = Date.now()): number | null {
+  if (!entries.length) return null;
+  return Math.round(totalTrackedMs(entries, now) / (IED_HOURS * 3600_000) * 100) / 100;
+}
+
 // Overlap is checked only among entries with a known end: a running entry's real end is unknown, so
 // it is excluded here and instead governed by its own "at most one running entry" rule -- closing it
 // (stopTimer) re-enters this check with a concrete end, same as any manual entry would.

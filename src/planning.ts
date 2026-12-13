@@ -1,8 +1,47 @@
-import { editCard, id, type Card, type Workspace } from "./model";
+import { editCard, id, type Card, type Project, type Workspace } from "./model";
 import { burnupInWindow, parseLocalISO, type BurnupPoint } from "./burnup";
 
 export type Range = [number, number];
 export interface Factors { spec: number; clock: number; utilization: number; reuse: number; verification: number; lab?: number }
+export type FactorKey = "spec" | "clock" | "utilization" | "reuse" | "verification" | "lab";
+export interface FactorPreset { id: string; name: string; value: number }
+// Named conditions from the model's Table 2. Where the source gives a range, the value is its low
+// bound and the label carries the full source range; the numeric input stays available for anything between.
+export const factorPresets: Record<FactorKey, FactorPreset[]> = {
+  spec: [
+    { id: "frozen", name: "Frozen, signed off, measurable limits (×1)", value: 1 },
+    { id: "gaps", name: "Minor gaps, evolving parameters (×1.25)", value: 1.25 },
+    { id: "concept", name: "Concept stage / algorithm in flux (source 1.6–2.0, uses 1.6)", value: 1.6 },
+  ],
+  clock: [
+    { id: "single", name: "Single clock domain (×1)", value: 1 },
+    { id: "related", name: "2–3 related/synchronous clocks (×1.15)", value: 1.15 },
+    { id: "async", name: "≥3 asynchronous domains (source 1.35–1.6, uses 1.35)", value: 1.35 },
+  ],
+  utilization: [
+    { id: "nominal", name: "Nominal: <65% LUT/BRAM/DSP, f_clk <60% limit (×1)", value: 1 },
+    { id: "tight", name: "65–80% or tight setup paths (×1.25)", value: 1.25 },
+    { id: "high", name: ">80% or high-frequency (source 1.6–2.2, uses 1.6)", value: 1.6 },
+  ],
+  reuse: [
+    { id: "clean", name: "Clean sheet (×1)", value: 1 },
+    { id: "inhouse", name: "In-house verified IP, parameterized (source 0.3–0.5, uses 0.4)", value: 0.4 },
+    { id: "legacy", name: "Untrusted legacy / 3rd-party RTL (source 1.3–1.5, uses 1.4)", value: 1.4 },
+  ],
+  verification: [
+    { id: "sanity", name: "Basic directed sanity TB (×0.8)", value: 0.8 },
+    { id: "directed", name: "Self-checking directed TB, full edge cases (×1)", value: 1 },
+    { id: "random", name: "Constrained-random + coverage (source 1.5–1.8, uses 1.5)", value: 1.5 },
+  ],
+  lab: [
+    { id: "dedicated", name: "Dedicated bench (×1)", value: 1 },
+    { id: "shared", name: "Shared lab (×1.25)", value: 1.25 },
+    { id: "booked", name: "Booked or remote lab (×1.5)", value: 1.5 },
+  ],
+};
+export function matchFactorPreset(key: FactorKey, value: number): FactorPreset | undefined {
+  return factorPresets[key].find(p => p.value === value);
+}
 export interface Effort {
   baseline: string; rtl: Range; verification: Range; other: Range; factors: Factors;
   scope: string; assumptions: string; sprint: number | null;
@@ -274,6 +313,72 @@ export function recordCalibration(w: Workspace, cardId: string, actualIED: numbe
   if (estimate.architectureGap) throw new Error("Resolve the architecture gap before calibration");
   editCard(w, cardId, { calibrations: [...(c.calibrations ?? []), { timestamp: new Date().toISOString(), inputs: structuredClone(c.effort), estimate, actualIED, missedFactor }] });
 }
+export function copyEffort(w: Workspace, targetCardId: string, sourceCardId: string) {
+  const source = w.cards.find(c => c.id === sourceCardId);
+  if (!source?.effort) throw new Error("The source card has no IED estimate to copy");
+  const target = w.cards.find(c => c.id === targetCardId);
+  if (!target?.effort) throw new Error("Start an IED estimate on the target card first");
+  const copied = structuredClone(source.effort);
+  editCard(w, targetCardId, { effort: { ...copied, scope: "", assumptions: "", sprint: null } });
+}
+export function maturitySpecFactor(maturity: string | undefined): number {
+  return maturity === "clear" ? 1.25 : maturity === "concept" ? 1.6 : 1;
+}
+export function projectOfCard(w: Workspace, cardId: string): Project | undefined {
+  const card = w.cards.find(c => c.id === cardId); if (!card) return undefined;
+  const column = w.columns.find(c => c.id === card.columnId); if (!column) return undefined;
+  const board = w.boards.find(b => b.id === column.boardId); if (!board) return undefined;
+  return w.projects.find(p => p.id === board.projectId);
+}
+export interface CalibrationStat {
+  categoryId: string; categoryName: string; subcategoryId: string; subcategoryName: string;
+  count: number; medianRatio: number; minRatio: number; maxRatio: number; currentFactor: number; suggestedFactor: number;
+}
+function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+}
+// One row per category+subcategory that has at least one frozen observation. The ratio is
+// actual / midpoint of the frozen estimate range, so it is independent of later estimate edits.
+export function calibrationStats(w: Workspace, projectId: string): CalibrationStat[] {
+  const catalog = effectiveCatalog(w);
+  const groups = new Map<string, { categoryId: string; subcategoryId: string; ratios: number[] }>();
+  for (const card of projectCards(w, projectId)) {
+    for (const obs of card.calibrations ?? []) {
+      const mid = (obs.estimate.ied[0] + obs.estimate.ied[1]) / 2;
+      if (!(mid > 0)) continue;
+      const categoryId = obs.inputs.category ?? "custom";
+      const subcategoryId = obs.inputs.subcategory ?? "custom";
+      const key = `${categoryId}|${subcategoryId}`;
+      const g = groups.get(key) ?? { categoryId, subcategoryId, ratios: [] };
+      g.ratios.push(obs.actualIED / mid); groups.set(key, g);
+    }
+  }
+  return [...groups.values()].map(g => {
+    const cat = catalog.find(c => c.id === g.categoryId);
+    const sub = cat?.subcategories.find(s => s.id === g.subcategoryId);
+    const currentFactor = sub?.factor ?? 1;
+    return {
+      categoryId: g.categoryId, categoryName: cat?.name ?? g.categoryId,
+      subcategoryId: g.subcategoryId, subcategoryName: sub?.name ?? g.subcategoryId,
+      count: g.ratios.length, medianRatio: median(g.ratios), minRatio: Math.min(...g.ratios), maxRatio: Math.max(...g.ratios),
+      currentFactor, suggestedFactor: Math.round(currentFactor * median(g.ratios) * 100) / 100,
+    };
+  }).sort((a, b) => b.count - a.count || a.categoryName.localeCompare(b.categoryName));
+}
+export function applyMeasuredFactor(w: Workspace, categoryId: string, subcategoryId: string, ratio: number) {
+  number(ratio, .01, 100);
+  const cat = effectiveCatalog(w).find(c => c.id === categoryId);
+  if (!cat) throw new Error("Category not found");
+  const sub = cat.subcategories.find(s => s.id === subcategoryId);
+  if (!sub) throw new Error("Subcategory not found");
+  const next = Math.round(sub.factor * ratio * 100) / 100;
+  if (next < .01 || next > 10) throw new Error(`The measured factor ${next} is outside the 0.01–10 range the catalog accepts`);
+  editSubcategory(w, categoryId, subcategoryId, { factor: next });
+}
+export function bringupCardCount(w: Workspace, projectId: string): number {
+  return projectCards(w, projectId).filter(c => c.effort?.category === "board-bringup").length;
+}
 export function projectCards(w: Workspace, projectId: string): Card[] {
   const boards = new Set(w.boards.filter(b => b.projectId === projectId).map(b => b.id));
   const columns = new Set(w.columns.filter(c => boards.has(c.boardId)).map(c => c.id));
@@ -287,16 +392,19 @@ export function programBand(p: Planning): Range | null {
   validatePlanning(p); const b = programs.find(b => b.id === p.program)!.band; const f = maturities.find(m => m.id === p.maturity)!.factor;
   return f ? [b[0] * f[0], b[1] * f[1]] : null;
 }
+export interface QuoteBlocker { cardId: string; title: string; kind: "no-effort" | "zero" | "gap"; archived: boolean }
 export function estimateProject(w: Workspace, projectId: string) {
   const project = w.projects.find(p => p.id === projectId); if (!project) throw new Error("Project not found");
   const p = project.planning ?? defaultPlanning(); validatePlanning(p);
   const cards = projectCards(w, projectId);
   let modules: Range = [0, 0], rtl: Range = [0, 0], remaining: Range = [0, 0], unassigned: Range = [0, 0];
   let unestimated = 0, architectureGaps = 0;
+  const blockers: QuoteBlocker[] = [];
   for (const c of cards) {
-    if (!c.effort) { unestimated++; continue; }
+    if (!c.effort) { unestimated++; blockers.push({ cardId: c.id, title: c.title, kind: "no-effort", archived: c.archived }); continue; }
     const e = estimateModule(c.effort); modules = plus(modules, e.ied); rtl = plus(rtl, e.rtl);
-    if (e.ied[1] === 0) unestimated++;
+    if (e.ied[1] === 0) { unestimated++; blockers.push({ cardId: c.id, title: c.title, kind: "zero", archived: c.archived }); }
+    else if (e.architectureGap) { blockers.push({ cardId: c.id, title: c.title, kind: "gap", archived: c.archived }); }
     if (e.architectureGap) architectureGaps++;
     if (!c.completedAt) remaining = plus(remaining, e.ied);
     if (c.effort.sprint === null) unassigned = plus(unassigned, e.ied);
@@ -314,7 +422,7 @@ export function estimateProject(w: Workspace, projectId: string) {
   const weeks = quotable ? scale(total, 1 / perWeek) : null;
   const sprints: Range | null = quotable ? [Math.ceil(total[0] / capacity), Math.ceil(total[1] / capacity)] : null;
   const bandMismatch = quotable && p.program !== "integration" ? total[1] < band![0] / 2 || total[0] > band![1] * 2 : null;
-  return { modules, rtl, documentation, overheads, contingency, total, remaining, unestimated, architectureGaps, capacity, workingDays, weeks, sprints, band, bandWeeks, bandMismatch, unallocated: plus(scale(unassigned, 1 + p.contingency), overheads), cardCount: cards.length };
+  return { modules, rtl, documentation, overheads, contingency, total, remaining, unestimated, architectureGaps, blockers, capacity, workingDays, weeks, sprints, band, bandWeeks, bandMismatch, unallocated: plus(scale(unassigned, 1 + p.contingency), overheads), cardCount: cards.length };
 }
 export function sprintLoads(w: Workspace, projectId: string) {
   const p = w.projects.find(p => p.id === projectId)?.planning ?? defaultPlanning();

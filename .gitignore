@@ -7,3 +7,5 @@ data/
 .DS_Store
 # Workspace exports saved next to the built page
 dist/*.json
+# Sandbox-local Chromium for the browser tests (not part of the project)
+.pw-browsers/

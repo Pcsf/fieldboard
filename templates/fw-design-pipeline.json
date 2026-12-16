@@ -1,0 +1,2219 @@
+{
+  "schemaVersion": 2,
+  "revision": 0,
+  "id": "fw-design-pipeline-template",
+  "name": "FW design pipeline (template)",
+  "members": [
+    {
+      "id": "member-engineer",
+      "name": "Engineer",
+      "color": "#5169bc"
+    }
+  ],
+  "settings": {
+    "actorId": "member-engineer"
+  },
+  "projects": [
+    {
+      "id": "project-fw-template",
+      "name": "FW design project (template)",
+      "color": "#4a7ebb",
+      "status": "active",
+      "description": "Starter workspace for an FPGA/FW element program: requirements through hardware verification. Two boards, one program: 'FW design pipeline' is the engineering board (stage ladder, epics as children of the roll-ups); 'Program overview (stakeholders)' is the plain-language view whose cards ARE the five block roll-ups -- never duplicate a roll-up on the engineering board, project totals count every board and would double the estimate. Rename, resize estimates to your scope, and assign sprints once scoping is confirmed (Sprints view flags overloads). Restore replaces the whole workspace: download a backup first, or use a fresh browser profile.",
+      "labels": [
+        {
+          "id": "label-spec",
+          "name": "spec",
+          "color": "#b08a3e"
+        },
+        {
+          "id": "label-design",
+          "name": "design",
+          "color": "#4a7ebb"
+        },
+        {
+          "id": "label-verification",
+          "name": "verification",
+          "color": "#7a5fb5"
+        },
+        {
+          "id": "label-lab",
+          "name": "lab",
+          "color": "#b05555"
+        },
+        {
+          "id": "label-process",
+          "name": "process",
+          "color": "#6b7280"
+        }
+      ],
+      "planning": {
+        "program": "standard",
+        "maturity": "clear",
+        "contingency": 0.25,
+        "build": [
+          2,
+          4
+        ],
+        "timing": [
+          3,
+          8
+        ],
+        "bringup": [
+          0,
+          0
+        ],
+        "documentation": 0.1,
+        "focus": 0.65,
+        "availability": 0.85,
+        "fte": 1,
+        "team": 1,
+        "sprintWeeks": 2,
+        "assumptions": "Top-level band: new element, standard interfaces (35-70 IED) x spec maturity 'mostly clear' (1.25-1.5). Project bring-up overhead zeroed because the Board bring-up card estimates it -- do not re-add. Factors follow the presets: spec x1.25 (mostly clear), clock x1.15 (2-3 related domains), directed verification TB x1, shared lab x1.25. Sprints intentionally unassigned until the scoping card is answered.",
+        "capacityMode": "derived",
+        "directCapacity": null,
+        "sprintOverrides": {}
+      },
+      "milestones": [
+        {
+          "id": "ms-spec",
+          "name": "Spec freeze",
+          "date": "2027-01-04",
+          "description": "Error budget, domain map and register map frozen with measurable limits; spec factor back toward 1.0."
+        },
+        {
+          "id": "ms-timing",
+          "name": "Timing closed",
+          "date": "2027-02-08",
+          "description": "WNS >= 0 and WHS >= 0 after route, on the release tree, every offered configuration."
+        },
+        {
+          "id": "ms-firstbit",
+          "name": "First bit on the board",
+          "date": "2027-02-22",
+          "description": "Board enumerates, system boots, first interface responds."
+        },
+        {
+          "id": "ms-hwsign",
+          "name": "HW verification sign-off",
+          "date": "2027-03-22",
+          "description": "Characterization, field update and qualification all pass against the spec limits."
+        },
+        {
+          "id": "ms-release",
+          "name": "Release",
+          "date": "2027-04-05",
+          "description": "Tagged tree, timing table in README, workspace backup taken."
+        }
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": "board-fw-pipeline",
+      "projectId": "project-fw-template",
+      "name": "FW design pipeline",
+      "swimlane": "label"
+    },
+    {
+      "id": "board-pm-overview",
+      "projectId": "project-fw-template",
+      "name": "Program overview (stakeholders)",
+      "swimlane": "none"
+    }
+  ],
+  "columns": [
+    {
+      "id": "col-req",
+      "boardId": "board-fw-pipeline",
+      "name": "Requirements & scoping",
+      "position": 0,
+      "wipLimit": null,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-spec",
+      "boardId": "board-fw-pipeline",
+      "name": "Spec & architecture",
+      "position": 1,
+      "wipLimit": null,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-design",
+      "boardId": "board-fw-pipeline",
+      "name": "Design (RTL / FW)",
+      "position": 2,
+      "wipLimit": 4,
+      "done": false,
+      "agingDays": 14
+    },
+    {
+      "id": "col-sim",
+      "boardId": "board-fw-pipeline",
+      "name": "Verification (sim)",
+      "position": 3,
+      "wipLimit": 3,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-int",
+      "boardId": "board-fw-pipeline",
+      "name": "Integration & synthesis",
+      "position": 4,
+      "wipLimit": null,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-bringup",
+      "boardId": "board-fw-pipeline",
+      "name": "Bring-up (bench)",
+      "position": 5,
+      "wipLimit": 2,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-hw",
+      "boardId": "board-fw-pipeline",
+      "name": "HW verification",
+      "position": 6,
+      "wipLimit": 3,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-release",
+      "boardId": "board-fw-pipeline",
+      "name": "Release",
+      "position": 7,
+      "wipLimit": 1,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "col-done",
+      "boardId": "board-fw-pipeline",
+      "name": "Done",
+      "position": 8,
+      "wipLimit": null,
+      "done": true,
+      "agingDays": null
+    },
+    {
+      "id": "pmb-plan",
+      "boardId": "board-pm-overview",
+      "name": "Planned",
+      "position": 0,
+      "wipLimit": null,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "pmb-doing",
+      "boardId": "board-pm-overview",
+      "name": "In progress",
+      "position": 1,
+      "wipLimit": null,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "pmb-blocked",
+      "boardId": "board-pm-overview",
+      "name": "Needs your decision",
+      "position": 2,
+      "wipLimit": null,
+      "done": false,
+      "agingDays": null
+    },
+    {
+      "id": "pmb-done",
+      "boardId": "board-pm-overview",
+      "name": "Delivered",
+      "position": 3,
+      "wipLimit": null,
+      "done": true,
+      "agingDays": null
+    }
+  ],
+  "cards": [
+    {
+      "id": "c-scope",
+      "columnId": "col-req",
+      "position": 0,
+      "title": "Answer the six scoping questions; record the answers",
+      "description": "Done when every answer is written into the project planning assumptions and the whole-program band is chosen. The spec-maturity factor is worth more than any other factor; do not quote before this card is done.",
+      "priority": "high",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-process"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          1,
+          2
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Scoping pass before any module estimate exists.",
+        "assumptions": "Process card; small deliberate reserve, not design work.",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [
+        {
+          "id": "c-scope-st0",
+          "title": "Clock-domain picture: 1 domain or 3+ async?",
+          "done": false,
+          "position": 0
+        },
+        {
+          "id": "c-scope-st1",
+          "title": "Bit-accurate reference exists, or must be built?",
+          "done": false,
+          "position": 1
+        },
+        {
+          "id": "c-scope-st2",
+          "title": "Verification bar: directed sanity vs constrained-random + coverage?",
+          "done": false,
+          "position": 2
+        },
+        {
+          "id": "c-scope-st3",
+          "title": "Device: new, familiar, or EOL migration?",
+          "done": false,
+          "position": 3
+        },
+        {
+          "id": "c-scope-st4",
+          "title": "Who owns the spec, and is it frozen?",
+          "done": false,
+          "position": 4
+        },
+        {
+          "id": "c-scope-st5",
+          "title": "Hardware available for bring-up, and is the lab shared?",
+          "done": false,
+          "position": 5
+        }
+      ],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "c-bar",
+      "columnId": "col-req",
+      "position": 1,
+      "title": "Define the verification bar and acceptance criteria",
+      "description": "Done when the sim verification depth and the on-hardware pass criteria are written down and agreed. This sets the verification factor on every module card.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-process"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          1,
+          2
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Verification strategy decision for the whole program.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [
+        {
+          "id": "c-bar-st0",
+          "title": "Directed vs constrained-random decision per module class",
+          "done": false,
+          "position": 0
+        },
+        {
+          "id": "c-bar-st1",
+          "title": "Coverage target (if any)",
+          "done": false,
+          "position": 1
+        },
+        {
+          "id": "c-bar-st2",
+          "title": "On-hardware pass criteria per interface",
+          "done": false,
+          "position": 2
+        }
+      ],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "c-prec",
+      "columnId": "col-spec",
+      "position": 0,
+      "title": "Precision / error budget allocation",
+      "description": "Done when every datapath stage has an allocated error budget with measurable limits. Closing an open error budget converts the spec factor from concept back toward frozen -- the cheapest schedule improvement available.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-spec"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          2,
+          4
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Error budget allocation across the DSP datapath.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "milestoneId": "ms-spec",
+      "parentId": "e-dsp",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "c-clk",
+      "columnId": "col-spec",
+      "position": 1,
+      "title": "Clock and reset architecture (domain map)",
+      "description": "Done when the domain map, reset strategy and crossing inventory are frozen. Every CDC and interface estimate depends on this.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-spec"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          1,
+          2
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Domain map, reset plan, crossing inventory.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "milestoneId": "ms-spec",
+      "parentId": "e-cdc",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "c-map",
+      "columnId": "col-spec",
+      "position": 2,
+      "title": "Register map definition (memory map, fields, access rules)",
+      "description": "Done when addresses, fields, access rules and side effects are frozen and reviewed. The CSR block and its conformance TB build from this.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-spec"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          1,
+          2
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Memory map and access-rule specification.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "milestoneId": "ms-spec",
+      "parentId": "e-ctrl",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "e-ctrl",
+      "columnId": "pmb-plan",
+      "position": 0,
+      "title": "Control software & settings registers",
+      "description": "Configuration, control and sequencing of the device. Covers the settings register list (CSR), the control logic (FSM), its simulation conformance test, and the on-hardware register test. Effort here is block integration and review only -- the design work is estimated on the child cards.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          1,
+          2
+        ],
+        "verification": [
+          0.5,
+          1
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Block integration and review for control software.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "e-cdc",
+      "columnId": "pmb-plan",
+      "position": 1,
+      "title": "Timing, clocks & internal connections",
+      "description": "How the device's internal clocks are distributed and how signals travel safely between them. Covers the timing plan, the crossing designs (CDC), their simulation test and the on-chip debug setup.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0.5,
+          1
+        ],
+        "verification": [
+          0.5,
+          1
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Block integration and review for clocking and crossings.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "e-dsp",
+      "columnId": "pmb-plan",
+      "position": 2,
+      "title": "Measurement & signal processing",
+      "description": "The accuracy chain of the product. Covers the agreed error budget, the bit-exact reference model (golden model), the filter pipeline, and the converter measurements that prove accuracy on real hardware.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          1,
+          2
+        ],
+        "verification": [
+          1,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Block integration and review for the DSP datapath.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "e-hs",
+      "columnId": "pmb-plan",
+      "position": 3,
+      "title": "High-speed data link",
+      "description": "The fast data connection to the outside world. Covers the interface design (vendor IP wrapper), its simulation and hardware verification, and the signal-quality scan.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          1,
+          2
+        ],
+        "verification": [
+          0.5,
+          1
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Block integration and review for the high-speed interface.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "e-sys",
+      "columnId": "pmb-plan",
+      "position": 4,
+      "title": "System assembly, hardware test & release",
+      "description": "Putting everything together and proving it works. Covers top-level assembly, timing sign-off, first power-on on a real board, safe field updates, environmental testing and the release itself.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          1,
+          2
+        ],
+        "verification": [
+          1,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Block integration and review for system integration.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-csr",
+      "columnId": "col-design",
+      "position": 0,
+      "title": "CSR block: hand-written register bank + decode",
+      "description": "Done when the bank compiles, the directed TB exercises every field and access rule, and side effects match the register map spec.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "register-interface",
+        "subcategory": "hand-written-csr",
+        "subcategoryFactor": 1,
+        "rtl": [
+          2,
+          2
+        ],
+        "verification": [
+          1.5,
+          1.5
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Register bank with decode logic, per the frozen map.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "c-map"
+      ],
+      "parentId": "e-ctrl",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-fsm",
+      "columnId": "col-design",
+      "position": 1,
+      "title": "Main control FSM (sequencing and handshakes)",
+      "description": "Done when the FSM compiles and the directed TB covers every state and handshake edge.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "control-fsm",
+        "subcategory": "standard-fsm",
+        "subcategoryFactor": 1,
+        "rtl": [
+          2,
+          2
+        ],
+        "verification": [
+          2,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Standard sequencing controller.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "c-clk"
+      ],
+      "parentId": "e-ctrl",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-cdc",
+      "columnId": "col-design",
+      "position": 2,
+      "title": "CDC crossings: async FIFO + handshakes",
+      "description": "Done when every crossing in the inventory is implemented with its constraints and the directed TB hammers the edges.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "cdc",
+        "subcategory": "async-fifo",
+        "subcategoryFactor": 1,
+        "rtl": [
+          1.5,
+          1.5
+        ],
+        "verification": [
+          2,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Async FIFO and handshake crossings per the domain map.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "c-clk"
+      ],
+      "parentId": "e-cdc",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-golden",
+      "columnId": "col-design",
+      "position": 3,
+      "title": "Golden reference model (bit-accurate)",
+      "description": "Done when the model is bit-true against the fixed-point spec and dumps vectors the RTL TB compares against. The most-overlooked estimate in the model.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "reference-models",
+        "subcategory": "golden-model",
+        "subcategoryFactor": 1,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          3,
+          3
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Python/MATLAB bit-accurate reference for the datapath.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "parentId": "e-dsp",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-dsp",
+      "columnId": "col-design",
+      "position": 4,
+      "title": "Fixed-point filter pipeline (FIR/IIR)",
+      "description": "Done when the pipeline matches the golden model bit-for-bit on the vector dump and meets its allocated error budget.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "dsp-datapath",
+        "subcategory": "fir-iir",
+        "subcategoryFactor": 1,
+        "rtl": [
+          2,
+          2
+        ],
+        "verification": [
+          2,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Filter pipeline with standard coefficients.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "c-prec",
+        "d-golden"
+      ],
+      "parentId": "e-dsp",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-ip",
+      "columnId": "col-design",
+      "position": 5,
+      "title": "Vendor IP wrapper (high-speed interface)",
+      "description": "Done when the wrapper is integrated, the stub-parity TB passes, and a real-IP capture confirms fidelity.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "high-speed-interface",
+        "subcategory": "vendor-ip-wrapper",
+        "subcategoryFactor": 1,
+        "rtl": [
+          3,
+          3
+        ],
+        "verification": [
+          3,
+          3
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Vendor IP wrapper with fidelity verification.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "c-clk"
+      ],
+      "parentId": "e-hs",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-top",
+      "columnId": "col-design",
+      "position": 6,
+      "title": "Top-level structural RTL / block-design wiring",
+      "description": "Done when the top compiles clean with every child integrated and the address map resolves.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "top-level-constraints",
+        "subcategory": "structural-rtl",
+        "subcategoryFactor": 1,
+        "rtl": [
+          2,
+          2
+        ],
+        "verification": [
+          3,
+          3
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Structural top level.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "d-csr",
+        "d-fsm",
+        "d-cdc",
+        "d-dsp",
+        "d-ip"
+      ],
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-pin",
+      "columnId": "col-design",
+      "position": 7,
+      "title": "Pinout, IO standards and primary clock constraints",
+      "description": "Done when the constraint file matches the board schematic and the primary clocks are declared.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "top-level-constraints",
+        "subcategory": "pinout-io",
+        "subcategoryFactor": 0.5,
+        "rtl": [
+          1,
+          1
+        ],
+        "verification": [
+          1.5,
+          1.5
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Pinout and primary constraints.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "d-timing",
+      "columnId": "col-design",
+      "position": 8,
+      "title": "Timing closure (beyond initial pass)",
+      "description": "Done when WNS >= 0 and WHS >= 0 after route on the release tree, in every configuration the project presents as usable.",
+      "priority": "high",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-design"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "timing-closure",
+        "subcategory": "distinct-timing-task",
+        "subcategoryFactor": 1,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          2,
+          8
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Timing closure as a distinct task, not a hope inside integration.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "milestoneId": "ms-timing",
+      "blockedBy": [
+        "d-top"
+      ],
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "v-reg",
+      "columnId": "col-sim",
+      "position": 0,
+      "title": "Register map conformance TB (sim)",
+      "description": "Done when an automated TB walks every register against the frozen map: reset values, access rules, side effects.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-verification"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0.5,
+          1
+        ],
+        "verification": [
+          1,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Conformance testbench generated from the register map.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "blockedBy": [
+        "d-csr",
+        "c-map"
+      ],
+      "parentId": "e-ctrl",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "v-cdc",
+      "columnId": "col-sim",
+      "position": 1,
+      "title": "CDC directed TB (handshake and FIFO edges)",
+      "description": "Done when the directed TB covers full/empty edges, reset-during-crossing and back-pressure cases.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-verification"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0.5,
+          1
+        ],
+        "verification": [
+          1,
+          2
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Directed testbench for the crossing inventory.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "blockedBy": [
+        "d-cdc"
+      ],
+      "parentId": "e-cdc",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "v-sys",
+      "columnId": "col-sim",
+      "position": 2,
+      "title": "Full-system directed + coverage regression",
+      "description": "Done when the full-system regression passes at the agreed verification bar and its report is attached to this card.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-verification"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          1,
+          2
+        ],
+        "verification": [
+          2,
+          4
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "factors": {
+          "spec": 1.25,
+          "clock": 1.15,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "System-level regression at the verification bar set in the scoping stage.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "blockedBy": [
+        "d-dsp",
+        "d-ip",
+        "d-top"
+      ],
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "b-board",
+      "columnId": "col-bringup",
+      "position": 0,
+      "title": "Board bring-up (soft-processor system with peripherals)",
+      "description": "Done when the board enumerates, the system boots, and the first interface responds. Needs a bitstream with closed timing; blocked until then.",
+      "priority": "high",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "board-bringup",
+        "subcategory": "soft-processor-system",
+        "subcategoryFactor": 1,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          4,
+          10
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "First hardware bring-up of the element.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "milestoneId": "ms-firstbit",
+      "blockedBy": [
+        "d-top",
+        "d-timing"
+      ],
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "h-regs",
+      "columnId": "col-hw",
+      "position": 0,
+      "title": "Scripted register tests (JTAG-to-AXI)",
+      "description": "Done when the scripted suite reads/writes every register on hardware and the pass/fail log is attached.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "hw-testbench",
+        "subcategory": "scripted-register-tests",
+        "subcategoryFactor": 0.7,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          2.0999999999999996,
+          4.199999999999999
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "Scripted register tests on target.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "b-board"
+      ],
+      "parentId": "e-ctrl",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "h-adc",
+      "columnId": "col-hw",
+      "position": 1,
+      "title": "ADC/DAC capture with SNR/ENOB analysis",
+      "description": "Done when measured SNR/ENOB meets the error budget's allocated limits; plots attached to this card.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "interface-characterization",
+        "subcategory": "adc-dac-capture",
+        "subcategoryFactor": 1.4,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          2.8,
+          7
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "Converter characterization against the error budget.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "milestoneId": "ms-hwsign",
+      "blockedBy": [
+        "b-board"
+      ],
+      "parentId": "e-dsp",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "h-ila",
+      "columnId": "col-hw",
+      "position": 2,
+      "title": "Cross-domain ILA / multi-trigger capture",
+      "description": "Done when the capture setup is saved and reusable for the field, covering the crossings that matter.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "onchip-debug",
+        "subcategory": "cross-domain-capture",
+        "subcategoryFactor": 1.3,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          1.3,
+          3.9000000000000004
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "On-chip debug instrumentation across domains.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "b-board"
+      ],
+      "parentId": "e-cdc",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "h-eye",
+      "columnId": "col-hw",
+      "position": 3,
+      "title": "SERDES eye scan / IBERT",
+      "description": "Done when the eye is open inside the spec mask at the system boundary and the scan report is attached.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "interface-characterization",
+        "subcategory": "serdes-eye-scan",
+        "subcategoryFactor": 1,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          2,
+          5
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "Boundary eye scan for the high-speed link.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "b-board"
+      ],
+      "parentId": "e-hs",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "h-flash",
+      "columnId": "col-hw",
+      "position": 4,
+      "title": "Field update image with fallback validation",
+      "description": "Done when a golden/update image pair updates the field and survives a power-cut mid-update with fallback.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "config-field-update",
+        "subcategory": "golden-update-image",
+        "subcategoryFactor": 1.5,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          3,
+          6
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "Field update path with fallback.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "blockedBy": [
+        "b-board"
+      ],
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "h-env",
+      "columnId": "col-hw",
+      "position": 5,
+      "title": "Environmental / temperature testing",
+      "description": "Done when the qualification sweep passes at the specified temperature corners; report attached.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-lab"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "category": "qualification-compliance",
+        "subcategory": "environmental-testing",
+        "subcategoryFactor": 1,
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          5,
+          15
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1.25
+        },
+        "scope": "Qualification sweep on the qualified temperature range.",
+        "assumptions": "",
+        "sprint": null
+      },
+      "milestoneId": "ms-hwsign",
+      "blockedBy": [
+        "h-regs"
+      ],
+      "parentId": "e-sys",
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    },
+    {
+      "id": "p-rel",
+      "columnId": "col-release",
+      "position": 0,
+      "title": "Release: tag the tree, WNS/WHS table in README, workspace backup",
+      "description": "Done when the release tag exists, every offered configuration's measured timing is in the committed README, and a workspace JSON backup is taken.",
+      "priority": "none",
+      "dueDate": null,
+      "estimate": null,
+      "labels": [
+        "label-process"
+      ],
+      "assignees": [],
+      "effort": {
+        "baseline": "custom",
+        "rtl": [
+          0,
+          0
+        ],
+        "verification": [
+          0,
+          0
+        ],
+        "other": [
+          1,
+          2
+        ],
+        "factors": {
+          "spec": 1,
+          "clock": 1,
+          "utilization": 1,
+          "reuse": 1,
+          "verification": 1,
+          "lab": 1
+        },
+        "scope": "Release mechanics for the element.",
+        "assumptions": "",
+        "sprint": null,
+        "category": "custom",
+        "subcategory": "custom"
+      },
+      "milestoneId": "ms-release",
+      "blockedBy": [
+        "h-adc",
+        "h-flash",
+        "h-env"
+      ],
+      "subtasks": [],
+      "comments": [],
+      "attachments": [],
+      "links": [],
+      "createdAt": "2026-12-14T18:36:31.386Z",
+      "updatedAt": "2026-12-14T18:36:31.386Z",
+      "completedAt": null,
+      "archived": false
+    }
+  ],
+  "activities": [],
+  "boardTemplates": [
+    {
+      "id": "bt-fw-pipeline",
+      "name": "FW design pipeline",
+      "columns": [
+        {
+          "name": "Requirements & scoping",
+          "wipLimit": null,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Spec & architecture",
+          "wipLimit": null,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Design (RTL / FW)",
+          "wipLimit": 4,
+          "done": false,
+          "agingDays": 14
+        },
+        {
+          "name": "Verification (sim)",
+          "wipLimit": 3,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Integration & synthesis",
+          "wipLimit": null,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Bring-up (bench)",
+          "wipLimit": 2,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "HW verification",
+          "wipLimit": 3,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Release",
+          "wipLimit": 1,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Done",
+          "wipLimit": null,
+          "done": true,
+          "agingDays": null
+        }
+      ]
+    },
+    {
+      "id": "bt-pm-overview",
+      "name": "Program overview (stakeholders)",
+      "columns": [
+        {
+          "name": "Planned",
+          "wipLimit": null,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "In progress",
+          "wipLimit": null,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Needs your decision",
+          "wipLimit": null,
+          "done": false,
+          "agingDays": null
+        },
+        {
+          "name": "Delivered",
+          "wipLimit": null,
+          "done": true,
+          "agingDays": null
+        }
+      ]
+    }
+  ],
+  "cardTemplates": [
+    {
+      "id": "ct-scope",
+      "name": "Scoping questionnaire (six questions)",
+      "priority": "high",
+      "labelNames": [
+        "process"
+      ],
+      "description": "Run before any number is quoted. Record every answer in the project planning assumptions.",
+      "subtasks": [
+        {
+          "title": "Clock-domain picture: 1 domain or 3+ async?",
+          "position": 0
+        },
+        {
+          "title": "Bit-accurate reference exists, or must be built?",
+          "position": 1
+        },
+        {
+          "title": "Verification bar: directed sanity vs constrained-random + coverage?",
+          "position": 2
+        },
+        {
+          "title": "Device: new, familiar, or EOL migration?",
+          "position": 3
+        },
+        {
+          "title": "Who owns the spec, and is it frozen?",
+          "position": 4
+        },
+        {
+          "title": "Hardware available for bring-up, and is the lab shared?",
+          "position": 5
+        }
+      ]
+    },
+    {
+      "id": "ct-csr",
+      "name": "CSR block (design + directed TB)",
+      "labelNames": [
+        "design"
+      ],
+      "description": "Hand-written register bank from a frozen register map. Estimate via Register interface / Hand-written CSR.",
+      "subtasks": [
+        {
+          "title": "Decode logic per frozen map",
+          "position": 0
+        },
+        {
+          "title": "Access rules and side effects implemented",
+          "position": 1
+        },
+        {
+          "title": "Directed TB exercises every field",
+          "position": 2
+        },
+        {
+          "title": "Conformance TB wired in sim",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "ct-golden",
+      "name": "Golden reference model",
+      "labelNames": [
+        "design"
+      ],
+      "description": "Bit-accurate Python/MATLAB reference for a fixed-point datapath. Estimate via Reference models / Golden model.",
+      "subtasks": [
+        {
+          "title": "Language and tooling chosen",
+          "position": 0
+        },
+        {
+          "title": "Bit-true against the fixed-point spec",
+          "position": 1
+        },
+        {
+          "title": "Vector dump for TB comparison",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "id": "ct-bringup",
+      "name": "Board bring-up checklist",
+      "priority": "high",
+      "labelNames": [
+        "lab"
+      ],
+      "description": "First hardware bring-up. Estimate via Board bring-up category; zero the project-level bring-up overhead when this card exists.",
+      "subtasks": [
+        {
+          "title": "Power rails and clocks verified",
+          "position": 0
+        },
+        {
+          "title": "JTAG enumerates",
+          "position": 1
+        },
+        {
+          "title": "Boot log clean",
+          "position": 2
+        },
+        {
+          "title": "First interface responds",
+          "position": 3
+        },
+        {
+          "title": "Findings and bitstream version recorded on the card",
+          "position": 4
+        }
+      ]
+    },
+    {
+      "id": "ct-regs",
+      "name": "Scripted register tests",
+      "labelNames": [
+        "lab"
+      ],
+      "description": "On-hardware register suite. Estimate via Hardware testbench verification / Scripted register tests.",
+      "subtasks": [
+        {
+          "title": "JTAG-to-AXI (or equivalent) script",
+          "position": 0
+        },
+        {
+          "title": "Every register read/written on target",
+          "position": 1
+        },
+        {
+          "title": "Error paths exercised",
+          "position": 2
+        },
+        {
+          "title": "Pass/fail log attached to the card",
+          "position": 3
+        }
+      ]
+    },
+    {
+      "id": "ct-char",
+      "name": "ADC/DAC characterization",
+      "labelNames": [
+        "lab"
+      ],
+      "description": "Converter characterization against the error budget. Estimate via Interface characterization / ADC-DAC capture.",
+      "subtasks": [
+        {
+          "title": "Capture setup documented",
+          "position": 0
+        },
+        {
+          "title": "SNR/ENOB analysis run",
+          "position": 1
+        },
+        {
+          "title": "Plots attached and compared against budget",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "id": "ct-flash",
+      "name": "Field update image with fallback",
+      "labelNames": [
+        "lab"
+      ],
+      "description": "Golden/update image pair with fallback. Estimate via Configuration and field update / Golden-update image.",
+      "subtasks": [
+        {
+          "title": "Golden and update images built",
+          "position": 0
+        },
+        {
+          "title": "Update path validated on hardware",
+          "position": 1
+        },
+        {
+          "title": "Power-cut mid-update survives with fallback",
+          "position": 2
+        }
+      ]
+    },
+    {
+      "id": "ct-timing",
+      "name": "Timing closure task",
+      "priority": "high",
+      "labelNames": [
+        "design"
+      ],
+      "description": "Timing closure as a distinct task. Estimate via Timing closure beyond first pass; never ship a failing configuration.",
+      "subtasks": [
+        {
+          "title": "Route on the release tree",
+          "position": 0
+        },
+        {
+          "title": "WNS/WHS report captured",
+          "position": 1
+        },
+        {
+          "title": "Critical paths fixed and re-verified",
+          "position": 2
+        },
+        {
+          "title": "Every offered configuration closes or is declared unsupported",
+          "position": 3
+        }
+      ]
+    }
+  ]
+}
